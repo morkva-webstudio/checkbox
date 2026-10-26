@@ -329,7 +329,12 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
                     ];
                 }
 
-                $this->order_products_total += round($item_total_cents);
+                // Сума рядка така, як її порахує Checkbox: заокруглена ціна × кількість − знижки.
+                // Не total рядка WC: ціна за одиницю заокруглена до знаків WC і може дати менший рядок.
+                $line_cents = round($good_data['good']['price'] * $good_data['quantity'] / 1000);
+                foreach ($good_data['discounts'] ?? [] as $discount) $line_cents -= $discount['value'];
+
+                $this->order_products_total += $line_cents;
                 $goods[] = $good_data;
             }
             return $goods;
@@ -402,6 +407,16 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
                     'mode'  => 'VALUE',
                     'value' => $diff,
                     'name'  => $discount_label
+                ];
+
+                $this->order_products_total = $order_total_cents;
+            } elseif ($order_total_cents - $this->order_products_total > 1) {
+                // Підсумок замовлення WC заокруглив угору (напр. 0 десяткових знаків) — надбавка на різницю.
+                $params['discounts'][] = [
+                    'type'  => 'EXTRA_CHARGE',
+                    'mode'  => 'VALUE',
+                    'value' => (int) ($order_total_cents - $this->order_products_total),
+                    'name'  => 'Заокруглення'
                 ];
 
                 $this->order_products_total = $order_total_cents;
