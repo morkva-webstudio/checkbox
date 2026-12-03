@@ -141,6 +141,13 @@ if ( ! class_exists( 'MRKV_CHECKBOX_AUTOCREATE' ) ) {
 
             $settings = get_option( 'mrkv_checkbox', [] );
 
+            # The order could be cancelled or refunded while the receipt waited for the shift window
+            if ( ! $this->should_autocreate( $order, $order->get_status(), $settings ) ) {
+                /* translators: %s: current order status name */
+                $order->add_order_note( '[morkva] ' . sprintf( __( 'Checkbox: delayed receipt is not created, order status is now "%s".', 'checkbox' ), wc_get_order_status_name( $order->get_status() ) ) );
+                return;
+            }
+
             if ( ! empty( $order->get_meta( 'receipt_id' ) ) ) {
                 $order->add_order_note( __( 'Receipt already created.', 'checkbox' ) );
                 return;
