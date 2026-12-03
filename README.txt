@@ -4,7 +4,7 @@ Tags: woocommerce, Checkbox, РРО
 Requires at least: 5.2
 Tested up to: 7.1
 Requires PHP: 7.1
-Stable tag: 3.2.0
+Stable tag: 3.2.1
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 WooCommerce tested up to: 9.8.0
@@ -107,6 +107,10 @@ https://youtu.be/bKNy9Hpe2NI
 == Що нового? ==
 
 == Changelog ==
+
+= 3.2.1 =
+* [new] додали виключення скасованого замовлення з відкладеного створення
+* [fix] виправили обробку помилок створення чеків 
 
 = 3.2.0 =
 * [new] додали ключ безпеки запитів

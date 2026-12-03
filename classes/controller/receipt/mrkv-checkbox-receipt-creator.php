@@ -165,9 +165,7 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
 
             $request_result = $api->mrkv_checkbox_make_request('POST', '/api/v1/receipts/sell', $args, '', $this->order->get_id());
 
-            # A 400 means a closed shift only when Checkbox does not report it as opened: other 400s (receipt data) must not close the shift
-            if (isset($request_result['error']) && isset($request_result['status_code']) && $request_result['status_code'] == 400 && $this->get_setting('automation', 'open_shift', 'ppo_autoopen_shift') && ! $this->is_shift_opened($api)) 
-            {
+            if (($request_result['status_code'] ?? null) === 400 && ($request_result['code'] ?? null) === 'shift.not_opened' && $this->get_setting('automation', 'open_shift', 'ppo_autoopen_shift')) {
                 require_once MRKV_CHECKBOX_PLUGIN_PATH . 'classes/controller/shift/mrkv-checkbox-disconnect.php';
                 $disconnector = new MRKV_CHECKBOX_DISCONNECT($api);
                 $result = $disconnector->connect();
@@ -602,21 +600,6 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
             }
 
             return true;
-        }
-
-        /**
-         * Checkbox reports the cashier's shift as opened.
-         * A failed status request counts as not opened, so the shift is reopened as before.
-         */
-        private function is_shift_opened( $api ) {
-            if ( ! class_exists( 'MRKV_CHECKBOX_SHIFT_STATUS' ) ) {
-                require_once MRKV_CHECKBOX_PLUGIN_PATH . 'classes/controller/shift/mrkv-checkbox-shift-status.php';
-            }
-
-            $shift_status_checker = new MRKV_CHECKBOX_SHIFT_STATUS( $api );
-            $shift_status         = $shift_status_checker->check_shift_status();
-
-            return is_array( $shift_status ) && 'opened' === strtolower( $shift_status['status'] ?? '' );
         }
 
         private function wait_for_shift_opened( $api ) {

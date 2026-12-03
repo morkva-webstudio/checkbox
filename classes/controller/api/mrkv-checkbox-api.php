@@ -116,6 +116,7 @@ if ( ! class_exists( 'MRKV_CHECKBOX_API' ) ) {
                 $error_result = [
                     'error'       => $this->extract_error_message( $data, $response, $status_code ),
                     'status_code' => $status_code,
+                    'code'        => $data['code'] ?? null,
                     'details'     => $data['errors'] ?? ( $data['detail'] ?? [] ),
                     'raw_body'    => $body,
                     'order_id'    => $order_id
