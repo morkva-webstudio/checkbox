@@ -3,9 +3,9 @@
  * Plugin Name: morkva Checkbox Integration
  * Plugin URI: https://morkva.co.ua/shop/woocommerce-checkbox-pro?utm_source=checkbox-plugin
  * Description: Інтеграція WooCommerce з пРРО Checkbox
- * Version: 3.2.2
+ * Version: 3.2.3
  * Requires at least: 5.2
- * Requires PHP: 7.1
+ * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  * Author: morkva
  * Author URI: https://morkva.co.ua
