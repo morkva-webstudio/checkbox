@@ -35,6 +35,9 @@ if ( ! class_exists( 'MRKV_CHECKBOX_AJAX' ) ) {
             foreach ( $actions as $action ) {
                 add_action( "wp_ajax_{$action}", [ $this, "{$action}_func" ] );
             }
+
+            add_action( 'admin_notices', [ $this, 'mrkv_checkbox_shift_reopened_notice' ] );
+            add_action( 'admin_post_mrkv_checkbox_shift_reopened_confirm', [ $this, 'mrkv_checkbox_shift_reopened_confirm' ] );
         }
 
         /**
@@ -230,6 +233,70 @@ if ( ! class_exists( 'MRKV_CHECKBOX_AJAX' ) ) {
 
             update_user_meta( get_current_user_id(), 'mrkv_checkbox_notice_dismissed', true );
             wp_die();
+        }
+
+        /**
+         * Admin notice: a shift open for over 24 hours was closed and a new one opened to create a receipt.
+         */
+        public function mrkv_checkbox_shift_reopened_notice() {
+            if ( ! current_user_can( 'manage_woocommerce' ) ) {
+                return;
+            }
+
+            $data = get_option( 'mrkv_checkbox_shift_reopened' );
+
+            if ( ! is_array( $data ) || empty( $data['order_id'] ) || empty( $data['time'] ) ) {
+                return;
+            }
+
+            $order      = wc_get_order( $data['order_id'] );
+            $order_link = $order
+                ? '<a href="' . esc_url( $order->get_edit_order_url() ) . '">' . esc_html( $order->get_order_number() ) . '</a>'
+                : esc_html( $data['order_id'] );
+            $date       = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $data['time'] );
+            $url        = wp_nonce_url(
+                admin_url( 'admin-post.php?action=mrkv_checkbox_shift_reopened_confirm&time=' . (int) $data['time'] ),
+                'mrkv_checkbox_shift_reopened'
+            );
+
+            ?>
+            <div class="notice notice-warning">
+                <p>
+                    <strong>morkva Checkbox:</strong>
+                    <?php
+                    echo wp_kses_post( sprintf(
+                        /* translators: 1: cash register name, 2: order number, 3: date and time */
+                        __( 'the shift on cash register "%1$s" was open for over 24 hours and Checkbox did not accept receipts. To create the receipt for order #%2$s, the plugin closed it automatically on %3$s (a Z-report was created) and opened a new one. Please pass this information to the person in charge.', 'checkbox' ),
+                        esc_html( $data['cashbox'] ?? '' ),
+                        $order_link,
+                        esc_html( $date )
+                    ) );
+                    ?>
+                </p>
+                <p><a class="button" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Got it', 'checkbox' ); ?></a></p>
+            </div>
+            <?php
+        }
+
+        /**
+         * "Got it" removes the notice for everyone, unless a newer reopening came after the page was opened.
+         */
+        public function mrkv_checkbox_shift_reopened_confirm() {
+            check_admin_referer( 'mrkv_checkbox_shift_reopened' );
+
+            if ( ! current_user_can( 'manage_woocommerce' ) ) {
+                wp_die( esc_html__( 'Permissions check failed.', 'checkbox' ), '', [ 'response' => 403 ] );
+            }
+
+            $data = get_option( 'mrkv_checkbox_shift_reopened' );
+            $time = isset( $_GET['time'] ) ? absint( $_GET['time'] ) : 0;
+
+            if ( is_array( $data ) && (int) ( $data['time'] ?? 0 ) === $time ) {
+                delete_option( 'mrkv_checkbox_shift_reopened' );
+            }
+
+            wp_safe_redirect( wp_get_referer() ?: admin_url() );
+            exit;
         }
 
         /**

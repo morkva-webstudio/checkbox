@@ -1028,3 +1028,19 @@ msgstr ""
 #: static/constant-payments.php:38
 msgid "Цифрові гроші"
 msgstr ""
+
+#. translators: %s: cash register name
+#: classes/controller/receipt/mrkv-checkbox-receipt-creator.php:279
+#, php-format
+msgid "Checkbox: the shift on cash register \"%s\" was open for over 24 hours, so the plugin closed it (a Z-report was created) and opened a new one."
+msgstr ""
+
+#. translators: 1: cash register name, 2: order number, 3: date and time
+#: classes/controller/mrkv-checkbox-ajax.php:269
+#, php-format
+msgid "the shift on cash register \"%1$s\" was open for over 24 hours and Checkbox did not accept receipts. To create the receipt for order #%2$s, the plugin closed it automatically on %3$s (a Z-report was created) and opened a new one. Please pass this information to the person in charge."
+msgstr ""
+
+#: classes/controller/mrkv-checkbox-ajax.php:276
+msgid "Got it"
+msgstr ""
