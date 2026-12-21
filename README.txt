@@ -4,7 +4,7 @@ Tags: woocommerce, Checkbox, РРО
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.2.3
+Stable tag: 3.3.0
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 WooCommerce tested up to: 11.3
@@ -107,6 +107,11 @@ https://youtu.be/bKNy9Hpe2NI
 == Що нового? ==
 
 == Changelog ==
+
+= 3.3.0 =
+* [new] додали перевірдкриття зміни якщо вона відкрита понад 24 годин
+* [dev] переробили логування причин відмови Checkbox у нотатках замовлення 
+* [fix] виправили врахування копійок
 
 = 3.2.3 =
 * [dev] підняли мінімальну версію PHP до 7.4
