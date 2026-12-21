@@ -165,7 +165,9 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
 
             $request_result = $api->mrkv_checkbox_make_request('POST', '/api/v1/receipts/sell', $args, '', $this->order->get_id());
 
-            if (($request_result['status_code'] ?? null) === 400 && ($request_result['code'] ?? null) === 'shift.not_opened' && $this->get_setting('automation', 'open_shift', 'ppo_autoopen_shift')) {
+            $shift_reopened_as_old = false;
+
+            if (($request_result['status_code'] ?? null) === 400 && in_array($request_result['code'] ?? null, ['shift.not_opened', 'shift.opened_too_long'], true) && $this->get_setting('automation', 'open_shift', 'ppo_autoopen_shift')) {
                 require_once MRKV_CHECKBOX_PLUGIN_PATH . 'classes/controller/shift/mrkv-checkbox-disconnect.php';
                 $disconnector = new MRKV_CHECKBOX_DISCONNECT($api);
                 $result = $disconnector->connect();
@@ -237,7 +239,8 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
                 if ($has_settings_change) {
                     update_option('mrkv_checkbox', $this->settings_data);
                 }
-                
+
+                $shift_reopened_as_old = $request_result['code'] === 'shift.opened_too_long';
                 $request_result = $api->mrkv_checkbox_make_request('POST', '/api/v1/receipts/sell', $args, '', $this->order->get_id());
             }
 
@@ -248,6 +251,8 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
 
             $receipt_id = $request_result['id'] ?? '';
             if ($receipt_id) {
+                if ($shift_reopened_as_old) $this->report_reopened_shift();
+
                 $meta_key_id = 'receipt_id';
                 $meta_key_url = 'receipt_url';
                 $this->order->update_meta_data($meta_key_id, $receipt_id);
@@ -261,6 +266,23 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
             }
 
             return false;
+        }
+
+        /**
+         * The shift was open for over 24 hours, so it was closed and a new one opened for this receipt:
+         * an order note and an admin notice (shown by MRKV_CHECKBOX_AJAX until someone confirms it).
+         */
+        private function report_reopened_shift() {
+            $cashbox = (string) ($this->cashbox_data['register_name'] ?? '') ?: (string) $this->cashbox_id;
+
+            /* translators: %s: cash register name */
+            $this->order->add_order_note('[morkva] ' . sprintf(__('Checkbox: the shift on cash register "%s" was open for over 24 hours, so the plugin closed it (a Z-report was created) and opened a new one.', 'checkbox'), esc_html($cashbox)));
+
+            update_option('mrkv_checkbox_shift_reopened', [
+                'order_id' => $this->order->get_id(),
+                'cashbox'  => $cashbox,
+                'time'     => time(),
+            ]);
         }
 
         private function handle_api_error($result) {
