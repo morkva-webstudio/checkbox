@@ -61,21 +61,33 @@ if ( ! class_exists( 'MRKV_CHECKBOX_WOO_ORDERS' ) ) {
             echo '</div>';
         }
 
+        /**
+         * Short receipt number for the orders list: the first block of the UUID.
+         * The full number stays in the link and its title.
+         */
+        public static function receipt_short_id( $id ) {
+            $id = (string) $id;
+            $first = strtok( $id, '-' );
+
+            return ( false !== $first && '' !== $first ) ? $first : $id;
+        }
+
         private function render_receipt_link( $id, $label, $order ) {
             $url = $this->receipt_url_base . $id;
             
             do_action( 'mrkv_checkbox_orders_before_receipt_link', $id, $order );
 
             printf(
-                '<a href="%1$s" target="_blank" class="mrkv-receipt-link" style="display:block; margin-bottom:4px; text-decoration:none;">
+                '<a href="%1$s" target="_blank" class="mrkv-receipt-link" title="%5$s" style="display:block; margin-bottom:4px; text-decoration:none;">
                     <span style="font-size:10px; color:#666; display:block;">%2$s</span>
                     <strong>%3$s</strong>
                     <img src="%4$s" style="width:12px; vertical-align:middle; margin-left:4px;" alt="link">
                 </a>',
                 esc_url( $url ),
                 esc_html( $label ),
-                esc_html( $id ),
-                esc_url( MRKV_CHECKBOX_IMG_URL . '/global/external-link.svg' )
+                esc_html( self::receipt_short_id( $id ) ),
+                esc_url( MRKV_CHECKBOX_IMG_URL . '/global/external-link.svg' ),
+                esc_attr( $id )
             );
 
             do_action( 'mrkv_checkbox_orders_after_receipt_link', $id, $order );

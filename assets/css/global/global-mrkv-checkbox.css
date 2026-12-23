@@ -42,6 +42,14 @@
     text-overflow: ellipsis;
     min-width: 41px;
 }
+.column-mrkv_checkbox_receipt .mrkv-receipt-link{
+    width: auto;
+    max-width: none;
+}
+.column-mrkv_checkbox_receipt .mrkv-receipt-link strong{
+    width: auto;
+    font-family: Menlo, Consolas, monospace;
+}
 .mrkv_checkbox_link-orders img{
     width: 15px;
 }
