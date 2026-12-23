@@ -17,6 +17,51 @@ if ( ! class_exists( 'MRKV_CHECKBOX_MENU' ) ) {
          */
         private static $allowed_tags = [];
 
+        /**
+         * Rows of "Shift status". In test mode the receipts and the open / close buttons use the test cash
+         * register, so it is the only row; otherwise the shop's cash registers. A register without a key or a
+         * cashier sign-in is not asked; a failed request is "unknown" with its reason, not "closed".
+         *
+         * @param array    $settings  Settings (mrkv_checkbox).
+         * @param array    $cashiers  Cash registers: key => data.
+         * @param callable $status_of function( array $data, bool $is_dev ): array — answer of GET /api/v1/cashier/shift.
+         * @return array key => [ register_name, shift_status (opened|closed|unknown), reason, test ]
+         */
+        public static function shift_rows( $settings, $cashiers, $status_of ) {
+            $is_dev = ! empty( $settings['test_mode']['enabled'] );
+            $list   = $is_dev ? array( 'default' => (array) ( $settings['test_mode'] ?? array() ) ) : (array) $cashiers;
+            $rows   = array();
+
+            foreach ( $list as $key => $data ) {
+                $data = is_array( $data ) ? $data : array();
+                $name = trim( (string) ( $data['register_name'] ?? '' ) );
+                $row  = array(
+                    'register_name' => ( '' === $name && $is_dev ) ? __( 'Test cash register', 'checkbox' ) : $name,
+                    'shift_status'  => 'unknown',
+                    'reason'        => '',
+                    'test'          => $is_dev,
+                );
+
+                if ( empty( $data['register_key'] ) || empty( $data['signin'] ) ) {
+                    $row['reason'] = __( 'The cash register is not set up: no cash register key or cashier sign-in.', 'checkbox' );
+                } else {
+                    $answer = call_user_func( $status_of, $data, $is_dev );
+                    $answer = is_array( $answer ) ? $answer : array();
+                    if ( isset( $answer['error'] ) ) {
+                        $row['reason'] = (string) $answer['error'];
+                    } else {
+                        // No shift (empty answer) or a closed one: closed; opening / opened / closing: opened, as before.
+                        $status              = strtoupper( (string) ( $answer['status'] ?? '' ) );
+                        $row['shift_status'] = ( '' === $status || 'CLOSED' === $status ) ? 'closed' : 'opened';
+                    }
+                }
+
+                $rows[ $key ] = $row;
+            }
+
+            return $rows;
+        }
+
         public function __construct() {
             $this->init_allowed_tags();
             
@@ -149,16 +194,21 @@ if ( ! class_exists( 'MRKV_CHECKBOX_MENU' ) ) {
             require_once MRKV_CHECKBOX_PLUGIN_PATH . 'classes/controller/shift/mrkv-checkbox-shift-status.php';
             require_once MRKV_CHECKBOX_PLUGIN_PATH . 'classes/controller/api/mrkv-checkbox-api.php';
 
-            foreach ( $mrkv_checkbox_cashier_list as $key => $cashier ) {
-                if ( isset( $cashier['register_key'] ) && isset( $cashier['signin'] ) ) {
-                    $mrkv_checkbox_api = new MRKV_CHECKBOX_API( $cashier['register_key'] ?? '', $cashier['signin'] ?? '' );
-                    $mrkv_checkbox_shift_status_controller = new MRKV_CHECKBOX_SHIFT_STATUS( $mrkv_checkbox_api );
-                    $mrkv_checkbox_actual_shift_status = $mrkv_checkbox_shift_status_controller->check_shift_status();
+            $mrkv_checkbox_shift_rows = self::shift_rows( $mrkv_checkbox_settings, $mrkv_checkbox_cashier_list, function ( $data, $is_dev ) {
+                $api = new MRKV_CHECKBOX_API( $data['register_key'] ?? '', $data['signin'] ?? '', $is_dev );
+                return $api->mrkv_checkbox_make_request( 'GET', '/api/v1/cashier/shift', array() );
+            } );
 
-                    $mrkv_checkbox_status_str = is_array( $mrkv_checkbox_actual_shift_status ) ? ( $mrkv_checkbox_actual_shift_status['status'] ?? 'closed' ) : 'closed';
-
-                    $mrkv_checkbox_cashier_list[ $key ]['shift_status'] = $mrkv_checkbox_status_str;
-                    $mrkv_checkbox_settings['cashiers'][ $key ]['shift_status'] = $mrkv_checkbox_status_str;
+            // Known statuses are kept for the receipts (a closed shift is opened before a receipt); an unknown one changes nothing.
+            foreach ( $mrkv_checkbox_shift_rows as $key => $row ) {
+                if ( 'unknown' === $row['shift_status'] ) {
+                    continue;
+                }
+                if ( $row['test'] ) {
+                    $mrkv_checkbox_settings['test_mode']['shift_status'] = $row['shift_status'];
+                } else {
+                    $mrkv_checkbox_cashier_list[ $key ]['shift_status']        = $row['shift_status'];
+                    $mrkv_checkbox_settings['cashiers'][ $key ]['shift_status'] = $row['shift_status'];
                 }
             }
 
