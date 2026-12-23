@@ -17,6 +17,26 @@ if ( ! class_exists( 'MRKV_CHECKBOX_MENU' ) ) {
          */
         private static $allowed_tags = [];
 
+        /**
+         * Names of the cash registers for the "Autocreate Cash Register" selects: the name the shop gave it,
+         * or "Cashbox N" when it has none (the name is optional), as on the order screen.
+         *
+         * @param array $cashiers Cash registers: key => data.
+         * @return array key => name
+         */
+        public static function cash_register_labels( $cashiers ) {
+            $labels  = [];
+            $counter = 1;
+            foreach ( (array) $cashiers as $key => $item ) {
+                $name = ( is_array( $item ) && isset( $item['register_name'] ) ) ? trim( (string) $item['register_name'] ) : '';
+                /* translators: %s: cash register number */
+                $labels[ $key ] = '' !== $name ? $name : sprintf( __( 'Cashbox %s', 'checkbox' ), $counter );
+                ++$counter;
+            }
+
+            return $labels;
+        }
+
         public function __construct() {
             $this->init_allowed_tags();
             
@@ -125,9 +145,7 @@ if ( ! class_exists( 'MRKV_CHECKBOX_MENU' ) ) {
                 $mrkv_checkbox_cashier_list['default'] = $old_checker->mrkv_checkbox_get_default_cashbox() ?: [];
             }
 
-            $cash_register_list = array_map( function( $item ) {
-                return ( is_array( $item ) && isset( $item['register_name'] ) ) ? $item['register_name'] : '';
-            }, $mrkv_checkbox_cashier_list );
+            $cash_register_list = self::cash_register_labels( $mrkv_checkbox_cashier_list );
             require_once MRKV_CHECKBOX_PLUGIN_PATH . 'static/constant-payments.php';
             $mrkv_checkbox_labels = [];
             if ( defined( 'MRKV_CHECKBOX_PAYMENT_LABELS' ) && is_array( MRKV_CHECKBOX_PAYMENT_LABELS ) ) {
