@@ -328,7 +328,6 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
             $goods = [];
             $liqpay_rate = 1;
             $exclude_zero = $this->get_setting('added_fields', 'zero_price', 'ppo_zero_product_exclude');
-            $decimals = wc_get_price_decimals();
             $coupon_name = $this->get_setting('discount', 'label', 'ppo_receipt_coupon_text') ?? __('Coupon', 'checkbox');
 
             foreach ($this->order->get_items() as $item) {
@@ -341,7 +340,9 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
 
                 if ($exclude_zero && $unit_price <= 0) continue;
 
-                $price_in_cents = (float) wc_format_decimal($unit_price, $decimals) * 100;
+                // Ціна за одиницю — завжди з копійками, не до «Кількості десяткових знаків» WC: при 0 знаків
+                // 12.40 ставало 12.00, а 3.20 рядка йшли в «Заокруглення» чека.
+                $price_in_cents = (float) wc_format_decimal($unit_price, 2) * 100;
                 if ($liqpay_rate) $price_in_cents *= $liqpay_rate;
 
                 $good_data = [
