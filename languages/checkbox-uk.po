@@ -1101,3 +1101,10 @@ msgstr "Тестова каса"
 
 msgid "The cash register is not set up: no cash register key or cashier sign-in."
 msgstr "Каса не налаштована: немає ключа каси або входу касира."
+
+#, php-format
+msgid "Important! Rounding is enabled in the %s. If you use cash on delivery and discounts, the receipt and the actual payment may differ by a few kopecks. We recommend not using rounding."
+msgstr "Важливо! У вас ввімкнено заокруглення в %s. Якщо ви використовуєте післяплату та знижки, можуть виникати розбіжності у кілька копійок між чеком та фактичною оплатою. Радимо не використовувати заокруглення."
+
+msgid "WooCommerce settings"
+msgstr "налаштуваннях WooCommerce"

@@ -38,6 +38,8 @@ if ( ! class_exists( 'MRKV_CHECKBOX_AJAX' ) ) {
 
             add_action( 'admin_notices', [ $this, 'mrkv_checkbox_shift_reopened_notice' ] );
             add_action( 'admin_post_mrkv_checkbox_shift_reopened_confirm', [ $this, 'mrkv_checkbox_shift_reopened_confirm' ] );
+            add_action( 'admin_notices', [ $this, 'mrkv_checkbox_price_decimals_notice' ] );
+            add_action( 'admin_post_mrkv_checkbox_price_decimals_confirm', [ $this, 'mrkv_checkbox_price_decimals_confirm' ] );
         }
 
         /**
@@ -294,6 +296,58 @@ if ( ! class_exists( 'MRKV_CHECKBOX_AJAX' ) ) {
             if ( is_array( $data ) && (int) ( $data['time'] ?? 0 ) === $time ) {
                 delete_option( 'mrkv_checkbox_shift_reopened' );
             }
+
+            wp_safe_redirect( wp_get_referer() ?: admin_url() );
+            exit;
+        }
+
+        /**
+         * Admin notice: WooCommerce rounds prices ("Number of decimals" below 2). Order totals are rounded,
+         * line totals are not, so with cash on delivery and discounts the receipt and the actual payment
+         * may differ by a few kopecks. "Got it" hides it until the number of decimals is changed.
+         */
+        public function mrkv_checkbox_price_decimals_notice() {
+            if ( ! current_user_can( 'manage_woocommerce' ) || ! function_exists( 'wc_get_price_decimals' ) ) {
+                return;
+            }
+
+            $decimals = (int) wc_get_price_decimals();
+
+            if ( $decimals >= 2 || (string) $decimals === (string) get_option( 'mrkv_checkbox_decimals_notice_dismissed', '' ) ) {
+                return;
+            }
+
+            $settings = admin_url( 'admin.php?page=wc-settings&tab=general#woocommerce_price_num_decimals' );
+            $url      = wp_nonce_url( admin_url( 'admin-post.php?action=mrkv_checkbox_price_decimals_confirm' ), 'mrkv_checkbox_price_decimals' );
+
+            ?>
+            <div class="notice notice-warning">
+                <p>
+                    <strong>morkva Checkbox:</strong>
+                    <?php
+                    echo wp_kses_post( sprintf(
+                        /* translators: %s: link to the WooCommerce settings */
+                        __( 'Important! Rounding is enabled in the %s. If you use cash on delivery and discounts, the receipt and the actual payment may differ by a few kopecks. We recommend not using rounding.', 'checkbox' ),
+                        '<a href="' . esc_url( $settings ) . '">' . esc_html__( 'WooCommerce settings', 'checkbox' ) . '</a>'
+                    ) );
+                    ?>
+                </p>
+                <p><a class="button" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Got it', 'checkbox' ); ?></a></p>
+            </div>
+            <?php
+        }
+
+        /**
+         * "Got it" for the rounding notice: hidden for everyone while the number of decimals stays the same.
+         */
+        public function mrkv_checkbox_price_decimals_confirm() {
+            check_admin_referer( 'mrkv_checkbox_price_decimals' );
+
+            if ( ! current_user_can( 'manage_woocommerce' ) ) {
+                wp_die( esc_html__( 'Permissions check failed.', 'checkbox' ), '', [ 'response' => 403 ] );
+            }
+
+            update_option( 'mrkv_checkbox_decimals_notice_dismissed', (string) (int) wc_get_price_decimals(), false );
 
             wp_safe_redirect( wp_get_referer() ?: admin_url() );
             exit;
