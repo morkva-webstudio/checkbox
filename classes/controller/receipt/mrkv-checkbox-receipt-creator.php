@@ -339,9 +339,6 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
                 $unit_price = $subtotal / max(0.01, $quantity);
 
                 if ($exclude_zero && $unit_price <= 0) continue;
-
-                // Ціна за одиницю — завжди з копійками, не до «Кількості десяткових знаків» WC: при 0 знаків
-                // 12.40 ставало 12.00, а 3.20 рядка йшли в «Заокруглення» чека.
                 $price_in_cents = (float) wc_format_decimal($unit_price, 2) * 100;
                 if ($liqpay_rate) $price_in_cents *= $liqpay_rate;
 
@@ -370,9 +367,6 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
                         'name'  => $coupon_name
                     ];
                 }
-
-                // Сума рядка така, як її порахує Checkbox: заокруглена ціна × кількість − знижки.
-                // Не total рядка WC: ціна за одиницю заокруглена до знаків WC і може дати менший рядок.
                 $line_cents = round($good_data['good']['price'] * $good_data['quantity'] / 1000);
                 foreach ($good_data['discounts'] ?? [] as $discount) $line_cents -= $discount['value'];
 
@@ -453,7 +447,6 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
 
                 $this->order_products_total = $order_total_cents;
             } elseif ($order_total_cents - $this->order_products_total > 1) {
-                // Підсумок замовлення WC заокруглив угору (напр. 0 десяткових знаків) — надбавка на різницю.
                 $params['discounts'][] = [
                     'type'  => 'EXTRA_CHARGE',
                     'mode'  => 'VALUE',
