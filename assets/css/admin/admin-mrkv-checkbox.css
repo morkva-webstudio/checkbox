@@ -947,6 +947,22 @@ table.gateway-settings td {
 .mrkv_checkbox__shift__status.opened{
 	background-color: #baefba;
 }
+.mrkv_checkbox__shift__status.unknown{
+	background-color: #e0e0e0;
+}
+.mrkv_checkbox__shift__reason{
+	font-size: 12px;
+	color: #646970;
+	max-width: 260px;
+}
+.mrkv_checkbox__shift__test{
+	margin-left: 6px;
+	padding: 1px 8px;
+	border-radius: 10px;
+	background: #fcf0e9;
+	color: #ed6230;
+	font-size: 11px;
+}
 .mrkv_review_reminder_sent_text{
 	display: none;
     position: absolute;
