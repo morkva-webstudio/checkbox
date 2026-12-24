@@ -82,6 +82,17 @@ if ( ! class_exists( 'MRKV_CHECKBOX_MENU' ) ) {
             return $labels;
         }
 
+        /**
+         * "Payment Form" of a payment method that has none saved yet: cash only for "Cash on delivery", the
+         * other methods (cards, acquiring, prepayment, transfers) are cashless. A saved choice is kept as it is.
+         *
+         * @param string $gateway_id Payment method id.
+         * @return string CASH | CASHLESS
+         */
+        public static function default_payment_form( $gateway_id ) {
+            return 'cod' === $gateway_id ? 'CASH' : 'CASHLESS';
+        }
+
         public function __construct() {
             $this->init_allowed_tags();
             

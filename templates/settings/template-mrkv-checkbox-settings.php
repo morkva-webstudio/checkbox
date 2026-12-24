@@ -385,8 +385,8 @@
 																	$mrkv_checkbox_data = $mrkv_checkbox_ppo_payment_type_cash[$mrkv_checkbox_gateway_id];
 																}
 
-																echo wp_kses($field_generator->get_input_radio(__('CASH', 'checkbox'), $mrkv_checkbox_settings_name . '[automation][payments][' . $mrkv_checkbox_gateway_id . '][form]', 'CASH', $mrkv_checkbox_data, $mrkv_checkbox_settings_name . '_automation_payments_' . $mrkv_checkbox_gateway_id . '_form_cash', 'CASH'), $allowed_tags);
-																echo wp_kses($field_generator->get_input_radio(__('CASHLESS', 'checkbox'), $mrkv_checkbox_settings_name . '[automation][payments][' . $mrkv_checkbox_gateway_id . '][form]', 'CASHLESS', $mrkv_checkbox_data, $mrkv_checkbox_settings_name . '_automation_payments_' . $mrkv_checkbox_gateway_id . '_form_cashless', 'CASH'), $allowed_tags);
+																echo wp_kses($field_generator->get_input_radio(__('CASH', 'checkbox'), $mrkv_checkbox_settings_name . '[automation][payments][' . $mrkv_checkbox_gateway_id . '][form]', 'CASH', $mrkv_checkbox_data, $mrkv_checkbox_settings_name . '_automation_payments_' . $mrkv_checkbox_gateway_id . '_form_cash', MRKV_CHECKBOX_MENU::default_payment_form($mrkv_checkbox_gateway_id)), $allowed_tags);
+																echo wp_kses($field_generator->get_input_radio(__('CASHLESS', 'checkbox'), $mrkv_checkbox_settings_name . '[automation][payments][' . $mrkv_checkbox_gateway_id . '][form]', 'CASHLESS', $mrkv_checkbox_data, $mrkv_checkbox_settings_name . '_automation_payments_' . $mrkv_checkbox_gateway_id . '_form_cashless', MRKV_CHECKBOX_MENU::default_payment_form($mrkv_checkbox_gateway_id)), $allowed_tags);
 															?>
 														</div>
 													</div>
