@@ -4,7 +4,7 @@ Tags: woocommerce, Checkbox, РРО
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.3.0
+Stable tag: 3.3.1
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 WooCommerce tested up to: 11.3
@@ -107,6 +107,14 @@ https://youtu.be/bKNy9Hpe2NI
 == Що нового? ==
 
 == Changelog ==
+
+= 3.3.1 =
+* [new] оновили роботу з копійками
+* [new] додали попередження, якщо в WooCommerce увімкнене заокруглення цін
+* [new] додалу дефолтну назву нової каси
+* [new] додали повідомлення про «Тестовий режим»
+* [new] для cod дефолтне значення змінили на CASH
+* [new] оновили UI/UX
 
 = 3.3.0 =
 * [new] додали перевірдкриття зміни якщо вона відкрита понад 24 годин
