@@ -1,6 +1,6 @@
 === morkva Checkbox Integration ===
 Contributors: bandido, dpmine
-Tags: woocommerce, Checkbox, РРО
+Tags: checkbox, prro, fiscal receipt, ukraine, woocommerce receipt
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -9,113 +9,129 @@ License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 WooCommerce tested up to: 11.3
 
-Плагін інтеграції WooCommerce з Checkbox.ua, сервісом програмної реєстрації розрахункових операцій (пРРО).
+Fiscal receipts from WooCommerce orders through Checkbox (PRRO): automatic or in one click, with shift control and test mode.
 
 == Description ==
 
-Плагін передає дані з замовлень WooCommerce в сервіс ПРРО Checkbox: створення чека та автоматична фіскалізація.
+The plugin connects your WooCommerce store to Checkbox, a Ukrainian PRRO (software cash register) service. A receipt is created when the order gets the status you choose, or when you press a button on the order page.
 
-Сумісний з плагінами: [morkva Plata by Mono Extended](https://wordpress.org/plugins/mrkv-monobank-extended/) та [morkva LiqPay Extended](https://wordpress.org/plugins/mrkv-liqpay-extended/).
+You need a [Checkbox](https://my.checkbox.ua/auth/registration?partner_ref=KMdBNlXSMp) account to use the plugin.
 
-**Функціонал плагіна:**
-* Відкриття зміни автоматично згідно правила (але не закриття зміни. Налаштовуйте на стороні кабінету Чекбокс!)
-* Відкриття/закриття зміни вручну
-* Створення чеків автоматично згідно правила
-* Створення чеків вручну
-* Врахування знижок (стандартні промо-коди. Підтримка різних плагінів знижок не перевірялася)
-* Логування подій
+[&raquo; Pro version](https://morkva.co.ua/shop/woocommerce-checkbox-pro/?utm_source=wporg&utm_medium=referral&utm_campaign=readme)
 
-**Функціонал доступний у [Про-версії](https://morkva.co.ua/shop/woocommerce-checkbox-pro/):**
-* Для двомовних сайтів - використання назви товару з атрибуту (в чеку повинні відображатися лише назви товарів українською)
-* Використання кількох кодів УКТЗЕД
-* Використання кількох кас
-* Використання product code
-* Масовий друк чеків
-* Масове видалення чеків
-* шорткоди для службової інформації
-* використання назви з атрибута для багатомовних сайтів
+= 👉 Why stores choose it =
 
+* Receipts without manual work. For each payment method you choose whether receipts are created automatically and at which order statuses.
+* The shift opens on its own before the first receipt. If it has been open for more than 24 hours, the plugin opens a new one and creates the receipt.
+* Receipts around midnight are not lost. Automatic receipts between 23:30 and 00:05 are created after 00:05, when the new day has started.
+* Payment details on the receipt. With [morkva Plata by Mono](https://wordpress.org/plugins/mrkv-monobank-extended/) and [morkva LiqPay](https://wordpress.org/plugins/mrkv-liqpay-extended/) the receipt gets the card mask, payment system, authorization code, RRN and fee.
+* If Checkbox rejects a receipt, the reason is written in the order notes.
+* Test mode with its own cashier and cash register details.
+* Works with High-Performance Order Storage (HPOS).
+* Support in Ukrainian from the developers of the plugin.
 
-Для роботи плагіна необхідно мати зареєстрований акаунт на сервісі [Checkbox](https://my.checkbox.ua/auth/registration?partner_ref=KMdBNlXSMp).
+= 🛒 What the store gets =
 
+* Create a receipt from the order page, open it, or link a receipt you created elsewhere to the order.
+* The receipt number in the orders list.
+* Shift status in the plugin settings, with buttons to open and close the shift.
+* Cash or cashless, and the payment name on the receipt, for each payment method.
+* Discounts and coupons, with your own discount name on the receipt.
+* The buyer's email, so that Checkbox sends them the receipt.
+* The product barcode.
+* An option to leave out items with a zero price.
+* Your own text at the bottom of the receipt: website title, order number and date, payment date, Nova Poshta tracking number.
+* A log with the cash register key and the access token masked.
 
-== Інструкція ==
+= ⭐ Free or Pro =
 
-https://youtu.be/bKNy9Hpe2NI
+The free version works with one cash register and creates sale receipts.
 
-1. Встановіть і активуйте плагін.
+Pro adds:
 
-2. На сторінці налаштувань плагіна вкажіть:
-- логін касира,
-- пароль касира (це пароль входу в кабінет Чекбокс),
-- прізвище та ім'я касира,
-- ліцензійний ключ каси ( приклад: 27e1d40eedc2dc59d5952a ),
-- код ЄДРПОУ,
-- код податку (літерний символ або числовий).
+* several cash registers, with a separate one for each payment method;
+* a receipt queue through WP-Cron or a server cron;
+* prepayment and postpaid receipts with morkva Plata by Mono Pro and morkva LiqPay Pro;
+* delivery on the receipt;
+* UKTZED codes, a product code of your choice, the product name from an attribute, and the buyer's phone number;
+* a separate tax code for a product;
+* PDF receipts, bulk printing and bulk deletion;
+* an email when a receipt was not created;
+* priority support by email, chat and Telegram.
 
-3. Виберіть спосіб підпису. Доступні два механізми підпису чеків: <br> Checkbox Підпис (потребує встановлення окремої програми на ваш ПК і постійного доступу до Інтернету), або Checkbox Cloud, —  хмарний сервіс який доступний в особистому кабінеті Checkbox.
+[&raquo; Pro version](https://morkva.co.ua/shop/woocommerce-checkbox-pro/?utm_source=wporg&utm_medium=referral&utm_campaign=readme)
 
-4. В правилах автоматичного створення чеків заповніть всі поля для всіх доступних способів оплати.
+= 👉 How to connect Checkbox =
 
-5. Натисність "Зберегти".
+1. Create a cash register and a cashier in the [Checkbox cabinet](https://my.checkbox.ua/).
+2. In the plugin settings, enter the cashier's login and password and the cash register licence key.
+3. Enter the tax code from the [tax rates page](https://my.checkbox.ua/dashboard/taxrates) of the cabinet.
+4. For each payment method, choose the payment form and the order statuses at which a receipt is created.
+5. Turn on opening the shift when a receipt is created.
+6. Set up automatic closing of the shift in the Checkbox cabinet: the plugin does not close it on a schedule.
 
-6. Якщо ви використовуєте автоматичне відкриття зміни, тоді налаштуйте автоматичне закриття зміни в особистому кабінеті Чекбокс.
+More in the [documentation](https://docs.morkva.co.ua/).
 
-== База знань ==
-Відповіді на найчастіші питання знайдете у нашій [Базі знань](https://docs.morkva.co.ua/).
+= 🛠️ For developers =
 
+* `mrkv_checkbox_create_receipt_args` changes the receipt data before it is sent.
+* `mrkv_checkbox_restrict_start_time` and `mrkv_checkbox_restrict_end_time` change the night pause (23:30 to 00:05 by default).
+* `mrkv_checkbox_shift_open_timeout` sets how many seconds to wait for the shift to open (30 by default).
 
-== Screenshots ==
-
-1. Сторінка налаштувань
-2. Віджет відкриття/закриття зміни касира
-3. Створення чека вручну на сторінці замовлення
-4. Дані про чек на сторінці замовлення. ID чека також записується в order meta fields
-5. ID чека також виводиться на сторінці Всі замовлення
-6. Логін касира в кабінеті Чекбокс (пароль це ваш пароль до кабінету Чекбкос)
-7. Ключ каси в кабінеті Чекбокс
-8. Код податку в кабінеті Чекбокс
-9. Налаштування автоматичного закриття зміни в кабінеті Чекбокс
+Need help or a feature? support@morkva.co.ua
 
 == Frequently Asked Questions ==
 
-= Чи підтримуються коди УКТЗЕД? =
+= A receipt is not created: "validation error" =
 
-Ця функція доступна у платній версії. Напишіть на support@morkva.co.ua
+Checkbox rejected the receipt data. The field and the reason are in the order notes. Most often it is the tax code, the buyer's email or an item with a zero price. Correct it and press "Create Receipt" in the order.
 
-= Чи підійде плагін для двомовних сайтів? =
+= Will the buyer get the receipt by email? =
 
-По замовчуванню, плагін бере назву товару з замовлення. Якщо замовлення зроблено в російській версії - в чек передаватиметься російська назва. У платній версії можна задати атрибут з якого буде формуватися назва товару українською. Напишіть на support@morkva.co.ua
+Yes, if you turn on the email option in the advanced settings: Checkbox sends the receipt. SMS messages are set up in the Checkbox cabinet.
 
-= Як перевірити створення чеків? =
+= Why are there no card details, RRN or authorization code on the receipt? =
 
-При створенні акаунта в Чекбоксі, вам уже підготують тестового касира та касу. З цими даними можете створити скільки завгодно тестових чеків.
+These details come from the morkva Plata by Mono and morkva LiqPay plugins. With other payment plugins the receipt shows only the payment name.
 
-= Зміна відкривається, але не створюється чек для деяких замовлень. Помилка validation error =
+= Does the plugin close the shift? =
 
-У вас або не введений вірно код податку в налаштуваннях плагіна, або в замовленні є товар за 0грн. Ставте безкоштовним товарам символічно 0.01грн або 1грн
+Not on a schedule: set up automatic closing in the Checkbox cabinet. The plugin closes the shift when you press the button in the settings, when you deactivate the plugin, and when the shift has been open for more than 24 hours (it then opens a new one at once).
 
-= Чи відправляє плагін СМС/email з чеком? =
+= How do I test the plugin without real receipts? =
 
-Ні, плагін не надсилає СМС чи email з чеком. Ви можете налаштувати відправку чеків у СМС або на емейл через ваш кабінет Чекбокс. Або використовуйте сторонні плагіни і відправляйте чеки з сайту.
+Checkbox gives you a test cashier and a test cash register. Enter their details in the test mode settings.
 
-== Підтримка ==
+= Does the plugin create return receipts? =
 
-Якщо виникла помилка при встановленні або використанні плагіна - пишіть на support@morkva.co.ua
-Робочі години з 10:00 до 19:00 ПН-ПТ. Ми відповімо вам протягом доби в робочий час. Всі звернення опрацьовуються по черзі.
+No. "Remove receipt" only unlinks the receipt from the order; it stays in Checkbox. Make returns in the Checkbox cabinet.
 
-== Що нового? ==
+= My store has two languages. Which product name goes on the receipt? =
+
+The name saved in the order, in the language the buyer ordered in. In Pro the name can come from a product attribute.
+
+== Screenshots ==
+
+1. A created receipt on the order page: number, link and actions.
+2. Creating a receipt from the order page.
+3. Receipt numbers in the orders list.
+4. Shift status, cashier and cash register settings.
+5. Automatic receipts by payment method and order status.
+6. What goes on the receipt: barcode, zero-price items, your own text and the discount name.
 
 == Changelog ==
 
 = 3.3.2 =
-* [fix] виправили чек післяплати передоплаченого замовлення
-* [fix] виправили перегенерування токену після зміни після заміни ключа касира
+* [fix] виправили помилку 401 при створенні чека після заміни ключа касира
+* [fix] виправили кнопку відкриття і закриття зміни в тестовому режимі після помилки 401
+* [fix] виправили статус зміни в тестовому режимі
+* [fix] форма оплати «готівка» за замовчуванням лише для оплати при отриманні
+* [ui] скоротили номер чека у списку замовлень
 
 = 3.3.1 =
 * [new] оновили роботу з копійками
 * [new] додали попередження, якщо в WooCommerce увімкнене заокруглення цін
-* [new] додалу дефолтну назву нової каси
+* [new] додали дефолтну назву нової каси
 * [new] додали повідомлення про «Тестовий режим»
 * [new] для cod дефолтне значення змінили на CASH
 * [new] оновили UI/UX
