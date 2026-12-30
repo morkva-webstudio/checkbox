@@ -4,7 +4,7 @@ Tags: woocommerce, Checkbox, РРО
 Requires at least: 5.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.3.1
+Stable tag: 3.3.2
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 WooCommerce tested up to: 11.3
@@ -107,6 +107,10 @@ https://youtu.be/bKNy9Hpe2NI
 == Що нового? ==
 
 == Changelog ==
+
+= 3.3.2 =
+* [fix] виправили чек післяплати передоплаченого замовлення
+* [fix] виправили перегенерування токену після зміни після заміни ключа касира
 
 = 3.3.1 =
 * [new] оновили роботу з копійками
