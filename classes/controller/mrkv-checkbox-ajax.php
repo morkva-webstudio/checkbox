@@ -176,7 +176,11 @@ if ( ! class_exists( 'MRKV_CHECKBOX_AJAX' ) ) {
             elseif(! empty( $res['status_code'] ) && $res['status_code'] == 401)
             {
                 $settings = $ctx['settings'];
-                $settings['cashiers'][$cashbox_id]['signin'] = '';
+                if ( $ctx['is_dev'] ) {
+                    $settings['test_mode']['signin'] = '';
+                } else {
+                    $settings['cashiers'][$cashbox_id]['signin'] = '';
+                }
                 update_option( 'mrkv_checkbox', $settings );
                 $ctx = $this->get_context( $cashbox_id );
 
