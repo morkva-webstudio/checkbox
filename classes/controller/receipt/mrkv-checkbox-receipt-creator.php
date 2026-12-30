@@ -165,6 +165,12 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
 
             $request_result = $api->mrkv_checkbox_make_request('POST', '/api/v1/receipts/sell', $args, '', $this->order->get_id());
 
+            // Checkbox no longer accepts the saved token (e.g. the cashier key was replaced): sign in again and repeat once
+            if (($request_result['status_code'] ?? null) === 401 && $this->refresh_access_token()) {
+                $api = new MRKV_CHECKBOX_API($this->cashbox_data['register_key'] ?? '', $this->cashbox_data['signin'], $this->is_dev);
+                $request_result = $api->mrkv_checkbox_make_request('POST', '/api/v1/receipts/sell', $args, '', $this->order->get_id());
+            }
+
             $shift_reopened_as_old = false;
 
             if (($request_result['status_code'] ?? null) === 400 && in_array($request_result['code'] ?? null, ['shift.not_opened', 'shift.opened_too_long'], true) && $this->get_setting('automation', 'open_shift', 'ppo_autoopen_shift')) {
@@ -266,6 +272,28 @@ if ( ! class_exists( 'MRKV_CHECKBOX_RECEIPT_CREATOR' ) ) {
             }
 
             return false;
+        }
+
+        /**
+         * Get a new access token for the cashier and save it. False when Checkbox did not give one.
+         */
+        private function refresh_access_token() {
+            require_once MRKV_CHECKBOX_PLUGIN_PATH . 'classes/controller/authorization/mrkv-checkbox-authorization.php';
+            $temp_api = new MRKV_CHECKBOX_API($this->cashbox_data['register_key'] ?? '', '', $this->is_dev);
+            $auth     = new MRKV_CHECKBOX_AUTHORIZATION('', $this->cashbox_data['cashier_login'] ?? '', $this->cashbox_data['cashier_password'] ?? '', $temp_api);
+            $access_token = $auth->mrkv_checkbox_get_authorization_token();
+
+            if (!$access_token) return false;
+
+            $this->cashbox_data['signin'] = $access_token;
+            if ($this->is_dev) {
+                $this->settings_data['test_mode']['signin'] = $access_token;
+            } else {
+                $this->settings_data['cashiers'][$this->cashbox_id]['signin'] = $access_token;
+            }
+            update_option('mrkv_checkbox', $this->settings_data);
+
+            return true;
         }
 
         /**

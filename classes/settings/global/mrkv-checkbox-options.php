@@ -97,16 +97,23 @@ if ( ! class_exists( 'MRKV_CHECKBOX_OPTIONS' ) ) {
          * capability already), once per request
          */
         private function is_settings_form_save() {
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verified the nonce
-            $option_page = isset( $_POST['option_page'] ) ? sanitize_key( wp_unslash( $_POST['option_page'] ) ) : '';
-
-            if ( $this->settings_save_reported || 'mrkv-checkbox-settings-group' !== $option_page ) {
+            if ( $this->settings_save_reported || ! $this->is_settings_form_request() ) {
                 return false;
             }
 
             $this->settings_save_reported = true;
 
             return true;
+        }
+
+        /**
+         * The current request is the plugin's settings form being saved
+         */
+        private function is_settings_form_request() {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verified the nonce
+            $option_page = isset( $_POST['option_page'] ) ? sanitize_key( wp_unslash( $_POST['option_page'] ) ) : '';
+
+            return 'mrkv-checkbox-settings-group' === $option_page;
         }
 
         /**
@@ -188,8 +195,9 @@ if ( ! class_exists( 'MRKV_CHECKBOX_OPTIONS' ) ) {
                     // Optional: add a flag or error notice here if auth fails
                     do_action( 'mrkv_checkbox_auth_failed', $cashier );
                 }
-            } else {
-                // Keep the old token if credentials didn't change
+            } elseif ( $this->is_settings_form_request() ) {
+                // The form posts the token it was opened with: keep the saved one, it may be newer.
+                // Other writes of the option (receipt, shift) bring a token just received from Checkbox.
                 $cashier['signin'] = $old_cashier['signin'] ?? '';
             }
 
