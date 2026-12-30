@@ -28,7 +28,8 @@ if ( ! function_exists( 'get_plugin_data' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/plugin.php';
 }
 
-$mrkv_checkbox_plugin_info = get_plugin_data( MRKV_CHECKBOX_PLUGIN_FILE, false, false );
+// The header (Name, Version) is in the main plugin file, not in this one.
+$mrkv_checkbox_plugin_info = get_plugin_data( MRKV_CHECKBOX_PLUGIN_PATH . 'checkbox.php', false, false );
 
 define( 'MRKV_CHECKBOX_NAME', $mrkv_checkbox_plugin_info['Name'] );
 define( 'MRKV_CHECKBOX_PLUGIN_VERSION', $mrkv_checkbox_plugin_info['Version'] );
