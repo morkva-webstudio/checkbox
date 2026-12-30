@@ -117,7 +117,7 @@ The name saved in the order, in the language the buyer ordered in. In Pro the na
 3. Receipt numbers in the orders list.
 4. Shift status, cashier and cash register settings.
 5. Automatic receipts by payment method and order status.
-6. What goes on the receipt: email, barcode, zero-price items and your own text.
+6. What goes on the receipt: barcode, zero-price items, your own text and the discount name.
 
 == Changelog ==
 
